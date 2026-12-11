@@ -7,43 +7,54 @@
 # truss
 
 <!-- doc-gen: truss_description -->
-`truss` scaffolds Rust workspaces from template packs and keeps them in sync.
+Rust project scaffolder with template sync and local registries
 <!-- /doc-gen: truss_description -->
 
+Version:
 <!-- doc-gen: truss_version -->
 0.1.0
 <!-- /doc-gen: truss_version -->
-| Rust edition: <!-- doc-gen: truss_edition -->2024<!-- /doc-gen: truss_edition -->
-| Minimum rustc: <!-- doc-gen: truss_rust_version -->1.85.0<!-- /doc-gen: truss_rust_version -->
-| License: <!-- doc-gen: truss_license -->MIT<!-- /doc-gen: truss_license -->
+| Rust edition:
+<!-- doc-gen: truss_edition -->
+2024
+<!-- /doc-gen: truss_edition -->
+| Minimum rustc:
+<!-- doc-gen: truss_rust_version -->
+1.85.0
+<!-- /doc-gen: truss_rust_version -->
+| License:
+<!-- doc-gen: truss_license -->
+MIT
+<!-- /doc-gen: truss_license -->
 
-`truss` is a small, opinionated CLI for bootstrapping and maintaining Rust
-workspaces from reusable template packs.  It ships with a few embedded packs,
-supports a local template registry, and can diff a generated project against its
-template to detect drift.
+`truss` scaffolds Rust workspaces from reusable template packs, syncs existing
+projects against their templates, merges upstream template updates, and manages
+workspace members and shared dependencies. Packs render offline with
+[MiniJinja](https://github.com/mitsuhiko/minijinja) and reject absolute paths,
+`..` traversal, and symlinks.
 
-## Features
+## What it does
 
-- **Scaffold** new workspaces with `truss new`.
-- **Sync** an existing project back to its template with `truss sync`.
-- **Check** for drift between a project and its template with `truss check`.
-- **Protect** local files from being overwritten during sync.
-- **Template registry** for sharing custom packs inside a team or organization.
-- **Path-safety guards** against absolute paths and `..` traversal in templates.
-- **Offline** rendering using [MiniJinja](https://github.com/mitsuhiko/minijinja).
+- Create a workspace from an embedded, local, Git, or marketplace pack with `truss new`.
+- Sync template changes into an existing project with `truss sync`, skipping paths in `--protect` or `.truss/protect`.
+- Merge upstream template changes against a base snapshot with 3-way merge (`truss update`).
+- Check template drift (`truss check`) or workspace dependency drift (`truss check --deps`).
+- Unify repeated member dependencies into `[workspace.dependencies]` (`truss unify`) and add or remove crates (`truss member`).
+- Turn an existing project into a reusable pack (`truss extract`) and validate `truss-pack.json` manifests (`truss pack validate`).
+- Share packs through a local or system registry (`truss registry`) or a marketplace index (`truss marketplace`).
 
 ## Quick start
 
-Install from source:
+Install from source (requires Rust 1.85.0 or newer):
 
 ```bash
 cargo install --path crates/truss-cli
 ```
 
-Create a workspace from the default pack:
+Create a workspace from the `default` pack:
 
 ```bash
-truss new my-project
+truss new my-project --template default
 cd my-project
 cargo check
 ```
@@ -71,14 +82,12 @@ truss check --path my-project --template default
 
 ## CLI reference
 
-<!-- doc-gen: cli_reference -->
-## Available commands
-
+<!-- doc-gen: cli_summary -->
 | Command | Description |
 |---------|-------------|
 
 See [docs/CLI.md](docs/CLI.md) for the complete command reference.
-<!-- /doc-gen: cli_reference -->
+<!-- /doc-gen: cli_summary -->
 
 ## Documentation
 
@@ -91,15 +100,12 @@ See [docs/CLI.md](docs/CLI.md) for the complete command reference.
 ## Development
 
 ```bash
-just validate   # fmt + check + clippy + test
-just secrets    # gitleaks + ripsecrets
-just docs       # regenerate README.md and docs/CLI.md
-just docs-check # verify docs are up to date
+just setup-hooks # enable tracked git hooks under .githooks/
+just validate    # secrets + fmt + check + clippy + test
+just secrets     # gitleaks + ripsecrets
+just docs        # regenerate README.md and docs/CLI.md
+just docs-check  # verify README.md and docs/CLI.md match the generator
 ```
-
-## Contributing
-
-See [CONTRIBUTING.md](CONTRIBUTING.md).
 
 ## License
 
