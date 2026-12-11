@@ -423,6 +423,7 @@ struct ExtractArgs {
 fn main() -> Result<()> {
     color_eyre::install()?;
     tracing_subscriber::fmt()
+        .with_writer(std::io::stderr)
         .with_env_filter(EnvFilter::from_default_env())
         .init();
 
@@ -936,7 +937,7 @@ fn handle_registry_add(args: RegistryAddArgs) -> Result<()> {
         _ => args
             .source
             .canonicalize()
-            .map_err(|e| color_eyre::eyre::eyre!("source path: {e}"))?
+            .wrap_err("source path")?
             .display()
             .to_string(),
     };
